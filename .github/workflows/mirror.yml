@@ -1,0 +1,34 @@
+name: Mirror for jsDelivr
+
+# Downloads the game named in spec.json, cuts it into commits jsDelivr will
+# serve (under 50 MB each, files under 20 MB) and pushes one tag per commit.
+# The page to play is written to result.json ("entry").
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: mirror
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and push the shards
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 mirror/jsd_mirror.py spec.json --push --work "$RUNNER_TEMP/jsd" --result result.json \
+            --remote "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+
+      - name: Record the result
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add result.json
+          git commit -m "Mirror result"
+          git push

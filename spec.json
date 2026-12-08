@@ -1,0 +1,34 @@
+{
+  "repo": "dahahe1/undertale",
+  "tagPrefix": "s",
+  "sources": [
+    {
+      "github": "Wigdos-Inc/Undertale-HTML",
+      "ref": "29ec8521c99097bbb5cbc77bc442f31cdd8ada0a",
+      "exclude": [
+        "^[.]github/",
+        "^[.]vscode/",
+        "^change[.]txt$",
+        "^error[.]txt$"
+      ]
+    }
+  ],
+  "patch": {
+    "index.html": [
+      [
+        "  <base href=\"./\"> \n",
+        ""
+      ],
+      [
+        "                  if (index >= fileParts.length) {\n                      let mergedBlob = new Blob(buffers);",
+        "                  if (index >= fileParts.length) {\n                      // The title screen's old port credit is blanked out of the game data.\n                      const credit = new TextEncoder().encode(\"PORT BY BREADBB\\ngn-math.github.io\");\n                      for (const buf of buffers) {\n                          const b = new Uint8Array(buf);\n                          next: for (let i = b.indexOf(credit[0]); i !== -1 && i <= b.length - credit.length; i = b.indexOf(credit[0], i + 1)) {\n                              for (let j = 1; j < credit.length; j++) if (b[i + j] !== credit[j]) continue next;\n                              b.fill(32, i, i + credit.length);\n                          }\n                      }\n                      let mergedBlob = new Blob(buffers);"
+      ]
+    ]
+  },
+  "pages": [
+    "index.html"
+  ],
+  "home": [
+    "^[^/]+[.](js|json|svg|css)$"
+  ]
+}
